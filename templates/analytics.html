@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Analytics - {{ short_url.short_key }}
+{% endblock %}
+
+{% block content %}
+
+<h2>URL Information</h2>
+
+<p><strong>Short URL:</strong>
+    <a href="{{ short_url.get_short_url }}" target="_blank">
+        {{ short_url.get_short_url }}
+    </a>
+</p>
+
+<p><strong>Original URL:</strong>
+    {{ short_url.original_url|truncatechars:60 }}
+</p>
+
+<p><strong>Created:</strong>
+    {{ short_url.created_at|date:"M d, Y H:i" }}
+</p>
+
+<p><strong>Expires:</strong>
+    {{ short_url.expires_at|date:"M d, Y H:i" }}
+</p>
+
+<p><strong>Status:</strong>
+    {% if short_url.is_active %}
+        {% if short_url.is_expired %}
+            Expired
+        {% else %}
+            Active
+        {% endif %}
+    {% else %}
+        Inactive
+    {% endif %}
+</p>
+
+<p>
+    <a href="{% url 'dashboard' %}">⬅ Back to Dashboard</a>
+</p>
+
+<hr>
+
+<h2>Click Statistics</h2>
+
+<p><strong>Total Clicks:</strong> {{ short_url.click_count }}</p>
+<p><strong>Total Visits:</strong> {{ clicks.count }}</p>
+
+<p><strong>Last Visit:</strong>
+    {% if clicks.count > 0 %}
+        {{ clicks.last.clicked_at|date:"M d, Y H:i" }}
+    {% else %}
+        Never
+    {% endif %}
+</p>
+
+<p><strong>Expired:</strong>
+    {% if short_url.is_expired %} Yes {% else %} No {% endif %}
+</p>
+
+<hr>
+
+<h2>Recent Clicks</h2>
+
+{% if clicks %}
+<table border="1" cellpadding="8">
+    <thead>
+        <tr>
+            <th>Time</th>
+            <th>IP Address</th>
+            <th>Referrer</th>
+            <th>User Agent</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for click in clicks|slice:":10" %}
+        <tr>
+            <td>{{ click.clicked_at|date:"M d, H:i" }}</td>
+            <td>{{ click.ip_address|default:"N/A" }}</td>
+            <td>
+                {% if click.referrer %}
+                    {{ click.referrer|truncatechars:30 }}
+                {% else %}
+                    Direct
+                {% endif %}
+            </td>
+            <td>{{ click.user_agent|truncatechars:40|default:"N/A" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if clicks.count > 10 %}
+<p>Showing 10 of {{ clicks.count }} clicks</p>
+{% endif %}
+
+{% else %}
+<p>No clicks yet.</p>
+<p>Share your URL to start tracking clicks!</p>
+{% endif %}
+
+{% endblock %}

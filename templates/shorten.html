@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Shorten URL - URL Shortener{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Create New Short URL</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.original_url.id_for_label }}" class="form-label">
+                            <i class="fas fa-link"></i> Original URL
+                        </label>
+                        {{ form.original_url }}
+                        {% if form.original_url.errors %}
+                            <div class="text-danger">{{ form.original_url.errors }}</div>
+                        {% endif %}
+                        <div class="form-text">Enter the long URL you want to shorten</div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.custom_key.id_for_label }}" class="form-label">
+                                    <i class="fas fa-pen"></i> Custom Short Key (Optional)
+                                </label>
+                                {{ form.custom_key }}
+                                {% if form.custom_key.errors %}
+                                    <div class="text-danger">{{ form.custom_key.errors }}</div>
+                                {% endif %}
+                                <div class="form-text">{{ form.custom_key.help_text }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.expires_in_days.id_for_label }}" class="form-label">
+                                    <i class="fas fa-clock"></i> Expires In (Days)
+                                </label>
+                                {{ form.expires_in_days }}
+                                {% if form.expires_in_days.errors %}
+                                    <div class="text-danger">{{ form.expires_in_days.errors }}</div>
+                                {% endif %}
+                                <div class="form-text">{{ form.expires_in_days.help_text }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-magic"></i> Shorten URL
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-info-circle"></i> How It Works</h6>
+            </div>
+            <div class="card-body">
+                <ol>
+                    <li>Enter your long URL in the field above</li>
+                    <li>Optionally customize the short key (e.g., "mylink")</li>
+                    <li>Set expiration time (default: 1 year)</li>
+                    <li>Click "Shorten URL" to generate your short link</li>
+                    <li>Share your short URL: <code>{{ request.scheme }}://{{ request.get_host }}/r/shortkey</code></li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-slugify for custom key if user types in URL
+    document.getElementById('id_original_url').addEventListener('blur', function() {
+        const customKeyField = document.getElementById('id_custom_key');
+        if (!customKeyField.value) {
+            // Extract potential slug from URL
+            const url = this.value;
+            if (url) {
+                try {
+                    const urlObj = new URL(url);
+                    const hostname = urlObj.hostname.replace('www.', '');
+                    const path = urlObj.pathname.split('/').pop();
+                    if (path && path.length > 3 && path.length < 20) {
+                        // Remove file extensions and special characters
+                        let slug = path.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9]/g, '');
+                        if (slug) {
+                            customKeyField.value = slug.toLowerCase();
+                        }
+                    }
+                } catch (e) {
+                    // Invalid URL, do nothing
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

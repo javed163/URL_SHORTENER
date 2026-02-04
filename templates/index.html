@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- ================= HERO SECTION ================= -->
+<section class="text-center py-5">
+    <h1 class="fw-bold mb-3">
+        Shorten Links.<br class="d-none d-md-block">
+        Share Smarter.
+    </h1>
+    <p class="lead text-muted mb-4">
+        Create clean, short URLs and track their performance in real time.
+    </p>
+
+    {% if user.is_authenticated %}
+        <a href="{% url 'shorten' %}" class="btn btn-green btn-lg me-2">
+            <i class="fa-solid fa-plus"></i> Shorten URL
+        </a>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-success btn-lg">
+            <i class="fa-solid fa-chart-simple"></i> Dashboard
+        </a>
+    {% else %}
+        <a href="{% url 'register' %}" class="btn btn-green btn-lg me-2">
+            Get Started Free
+        </a>
+        <a href="{% url 'login' %}" class="btn btn-outline-success btn-lg">
+            Login
+        </a>
+    {% endif %}
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section class="row text-center g-4 mb-5">
+    <div class="col-md-4">
+        <div class="app-card p-4 h-100">
+            <i class="fa-solid fa-bolt fa-2x text-success mb-3"></i>
+            <h5>Fast & Easy</h5>
+            <p class="text-muted mb-0">
+                Generate short URLs instantly with a clean and simple workflow.
+            </p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="app-card p-4 h-100">
+            <i class="fa-solid fa-chart-line fa-2x text-success mb-3"></i>
+            <h5>Analytics</h5>
+            <p class="text-muted mb-0">
+                Monitor clicks and understand how your links perform.
+            </p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="app-card p-4 h-100">
+            <i class="fa-solid fa-shield-halved fa-2x text-success mb-3"></i>
+            <h5>Secure</h5>
+            <p class="text-muted mb-0">
+                Your data and links are protected with secure infrastructure.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- ================= RECENT URLS (LOGGED IN) ================= -->
+{% if user.is_authenticated and recent_urls %}
+<section class="app-card">
+    <div class="app-card-header">
+        <h5 class="mb-0">
+            <i class="fa-solid fa-clock"></i> Recent URLs
+        </h5>
+    </div>
+
+    <div class="card-body">
+        {% for url in recent_urls %}
+            <div class="mb-3 pb-3 border-bottom">
+                <div class="d-flex justify-content-between">
+                    <span class="fw-semibold">
+                        {{ url.original_url|truncatechars:60 }}
+                    </span>
+                    <span class="text-muted small">
+                        {{ url.click_count }} clicks
+                    </span>
+                </div>
+
+                <div class="short-url-box mt-2 d-flex justify-content-between align-items-center">
+                    <a href="{{ url.get_short_url }}" target="_blank" class="text-decoration-none">
+                        {{ url.get_short_url }}
+                    </a>
+
+                    <button class="btn btn-sm btn-outline-success btn-copy"
+                            data-clipboard-text="{{ url.get_short_url }}">
+                        Copy
+                    </button>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

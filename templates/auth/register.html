@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Create Account{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center align-items-center">
+    <div class="col-md-6 col-lg-5">
+
+        <div class="app-card">
+            <div class="app-card-header text-center">
+                <h4 class="mb-0">
+                    <i class="fa-solid fa-user-plus"></i> Create Account
+                </h4>
+            </div>
+
+            <div class="card-body p-4">
+
+                <p class="text-center text-muted mb-4">
+                    Join us and start shortening your links instantly
+                </p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form|crispy }}
+
+                    <div class="d-grid mt-3">
+                        <button type="submit" class="btn btn-green btn-lg">
+                            Register
+                        </button>
+                    </div>
+                </form>
+
+                <div class="text-center mt-4">
+                    <small class="text-muted">
+                        Already have an account?
+                        <a href="{% url 'login' %}" class="text-success fw-semibold">
+                            Login here
+                        </a>
+                    </small>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

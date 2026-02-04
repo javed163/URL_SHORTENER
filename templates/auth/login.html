@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center align-items-center">
+    <div class="col-md-5 col-lg-4">
+
+        <div class="app-card">
+            <div class="app-card-header text-center">
+                <h4 class="mb-0">
+                    <i class="fa-solid fa-right-to-bracket"></i> Welcome Back
+                </h4>
+            </div>
+
+            <div class="card-body p-4">
+
+                <p class="text-center text-muted mb-4">
+                    Login to manage and track your shortened links
+                </p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Username</label>
+                        <input type="text"
+                               name="username"
+                               class="form-control"
+                               placeholder="Enter your username"
+                               required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Password</label>
+                        <input type="password"
+                               name="password"
+                               class="form-control"
+                               placeholder="Enter your password"
+                               required>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-green btn-lg">
+                            Login
+                        </button>
+                    </div>
+                </form>
+
+                <div class="text-center mt-4">
+                    <small class="text-muted">
+                        New here?
+                        <a href="{% url 'register' %}" class="text-success fw-semibold">
+                            Create an account
+                        </a>
+                    </small>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
